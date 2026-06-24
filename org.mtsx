@@ -1,0 +1,320 @@
+{
+    name: ["Orgmode", ".org"]
+    styles: [
+        "operator", #1F42BC, #C59172
+        "operatorB" > "operator", @B
+        "operatorI" > "operator", @I
+        "operatorS" > "operator", @S
+        "escape" > "meta"
+        "quote", #6c6f85, #a6adc8
+        "surface1", #bcc0cc, #45475a
+        "userRed", #dc8a78, #E06C75
+        "userOrange", #FE640B, #D19A66
+        "userYellow", #DF8E1D, #E5C07B
+        "userGreen", #40a02b, #98C379
+        "userCyan", #179299, #56B6C2
+        "userBlue", #7287fd, #61AFEF
+        "userPurple", #8839ef, #C678DD
+        "userPink", #ea76cb, #f5c2e7
+
+        "PROJ", #8839ef$c6a0f6, #c6a0f6$8839ef
+        "TODO", #FE640B$f5a97f, #f5a97f$FE640B
+        "NEXT", #179299$91d7e3, #91d7e3$179299,@U
+        "WAIT", #DF8E1D$eed49f, #eed49f$DF8E1D
+        "DONE", #40a02b$a6da95, #a6da95$40a02b,@S
+
+        "head1" > "userRed", @B
+        "head2" > "userOrange", @B
+        "head3" > "userYellow", @B
+        "head4" > "userGreen", @B
+        "head5" > "userCyan", @B
+        "head6" > "userBlue", @B
+
+        "keyword", #179299, #56B6C2
+        "value", #7287fd, #61AFEF
+        "string", #067D17, #79A978
+        "divider", #888888, #A5A56B, @B
+        "code", #009688, #00897B
+        "codeBlock", #067D17$F0FCEE, #79A978$2D3B3F
+        "comment", #57606A, #8895A4
+        "footnote", #956B23, #C08727
+        "listMarker", #1F42BC, #C59172
+
+        "B", @B
+        "I", @I
+        "S", @S
+        "U", @U
+        "urlU", #2E6BC5, #6CA8F1, @U
+        "lang" > "operator", @I
+
+        "activeTimeStamp" > "userRed" , @B 
+        "inactiveTimeStamp" > "quote"
+    ]
+
+    defines: [
+        "blankLine": {match: /(?m)^\s*?$/}
+ 
+        // 粗体 *...*
+        "styleBold": {
+            start: {match: /\*/, 0: "operatorB"}
+            end: {match: /\*/, 0: "operatorB"}
+            childrenStyle: "B"
+            mustMatchEnd: true
+            contains: [
+                {include: "blankLine"} => FAIL
+                {include: "inlineStyle"}
+            ]
+        }
+ 
+        // 斜体 /.../
+        "styleItalic": {
+            start: {match: /\//, 0: "operatorI"}
+            end: {match: /\//, 0: "operatorI"}
+            childrenStyle: "I"
+            mustMatchEnd: true
+            contains: [
+                {include: "blankLine"} => FAIL
+                {include: "inlineStyle"}
+            ]
+        }
+        // 斜体 /.../
+        "styleUnderline": {
+            start: {match: /_/, 0: "operatorI"}
+            end: {match: /_/, 0: "operatorI"}
+            childrenStyle: "U"
+            mustMatchEnd: true
+            contains: [
+                {include: "blankLine"} => FAIL
+                {include: "inlineStyle"}
+            ]
+        }
+ 
+        // 删除线 +...+
+        "styleStrike": {
+            start: {match: /\+/, 0: "operatorS"}
+            end: {match: /\+/, 0: "operatorS"}
+            childrenStyle: "S"
+            mustMatchEnd: true
+            contains: [
+                {include: "blankLine"} => FAIL
+                {include: "inlineStyle"}
+            ]
+        }
+ 
+        // 行内代码 ~code~
+        "styleCodeTilde": {
+            start: {match: /~/, 0: "operator"}
+            end: {match: /~/, 0: "operator"}
+            childrenStyle: "code"
+            mustMatchEnd: true
+            contains: [
+                {include: "blankLine"} => FAIL
+            ]
+        }
+ 
+        // 行内代码 =code=
+        "styleCodeEqual": {
+            start: {match: /=/, 0: "operator"}
+            end: {match: /=/, 0: "operator"}
+            childrenStyle: "code"
+            mustMatchEnd: true
+            contains: [
+                {include: "blankLine"} => FAIL
+            ]
+        }
+ 
+        "styleLatexDoller": {
+            start: {match: /\$/, 0: "operator"}
+            end: {match: /\$/, 0: "operator"}
+            childrenStyle: "code"
+            mustMatchEnd: true
+            contains: [
+                {include: "blankLine"} => FAIL
+            ]
+        }
+
+        "styleLatexParenthese": {
+            start: {match: /\\\(/, 0: "operator"}
+            end: {match: /\\\)/, 0: "operator"}
+            childrenStyle: "code"
+            mustMatchEnd: true
+            contains: [
+                {include: "blankLine"} => FAIL
+            ]
+        }
+        // URL 自动识别（保留原简单版）
+        "urlRegex": "(ipfs:|ipns:|magnet:|mailto:|gemini://|gopher://|https://|http://|news:|file:|git://|ssh:|ftp://)[^\u0000-\u001F\u007F-\u009F<>\"\\s{-}\\^⟨⟩`\\\\]+"
+        "urlAuto": {match: include("urlRegex"), 0: "urlU"}
+ 
+        "linkOrg": {
+            match: /\[\[([^\]]+)\](?:\[([^\]]*)\])?\]/
+            0: "operator"
+            1: "urlU"
+            2: "string"
+        }
+ 
+        // 脚注 [fn:1] 或 [fn:1: 定义]
+        "footnote": {
+            match: /(\[fn:[^\]]+\])/
+            1: "footnote"
+        }
+
+        "styleActiveTS": {
+            match: /(?:(\S+):\s*)?(<\d{4}-\d{2}-\d{2}[^>]*>)/
+            1: "value"
+            2: "activeTimeStamp"
+        }
+        "styleInactiveTS": {
+            match: /(?:(\S+):\s*)?(\[\d{4}-\d{2}-\d{2}[^\]]*\])/
+            1: "quote"
+            2: "inactiveTimeStamp"
+        }
+ 
+        // 内联样式合集
+        "inlineStyle": [
+            {include: "styleBold"}
+            {include: "styleItalic"}
+            {include: "styleUnderline"}
+            {include: "styleStrike"}
+            {include: "styleCodeTilde"}
+            {include: "styleCodeEqual"}
+            {include: "linkOrg"}
+            {include: "urlAuto"}
+            {include: "styleActiveTS"}
+            {include: "styleInactiveTS"}
+            {include: "footnote"}
+            {include: "styleLatexDoller"}
+            {include: "styleLatexParenthese"}
+            {match: /(?s)\\./, 0: "escape"}
+        ]
+
+        "styleTodo": {
+            match: /TODO.*\S/
+            0: "TODO"
+        }
+
+        "styleProj": {
+            match: /PROJ.*\S/
+            0: "PROJ"
+        }
+        "styleNext": {
+            match: /NEXT.*\S/
+            0: "NEXT"
+        }
+        "styleDone": {
+            match: /DONE.*\S/
+            0: "DONE"
+        }
+
+        "styleWait": {
+            match: /WAIT.*\S/
+            0: "WAIT"
+        }
+
+        "forTitle": [
+            {include: "styleNext"}
+            {include: "styleTodo"}
+            {include: "styleDone"}
+            {include: "styleProj"}
+            {include: "styleWait"}
+        ]
+    ]
+
+    contains: [
+        // 关键字行 #+KEYWORD: value
+        {match: /(?m)^[ \t]*#\+(\w+):\s*(.*)$/, 1: "keyword", 2: "value"}
+
+        // 注释（# 开头但非 #+）
+        {match: /(?m)^[ \t]*#(?!\+).*$/, 0: "comment"}
+
+        // 分隔线：5 个以上 -
+        {match: /(?m)^-{5,}$/, 0: "divider"}
+        //
+        // 列表：- 或 1.
+        {match: /(?m)^[ \t]*(-|\d+\.) /, 1: "listMarker"}
+
+        // 代码块 #+BEGIN_XXX ... #+END_XXX
+        {
+            start: {match: /(?m)^[ \t]*#\+BEGIN_SRC(.*)$/, 1: "lang", 0: "operator"}
+            end: {match: /(?m)^[ \t]*#\+END_SRC/, 0: "operator"}
+            style: "codeBlock"
+            mustMatchEnd: true
+        }
+
+        // 引用等 #+BEGIN_开头
+        {
+            start: {match: /(?m)^[ \t]*#\+BEGIN_\w.*$/, 0: "quote"}
+            end: {match: /(?m)^[ \t]*#\+END_\w.*$/, 0: "quote"}
+            style: "quote"
+            mustMatchEnd: true
+        }
+
+        {
+            start: {match: /(?m)^[ \t]*:PROPERTIES:$/, 0: "quote"}
+            end: {match: /(?m)^[ \t]*:END:$/, 0: "quote"}
+            style: "quote"
+            mustMatchEnd: true
+        }
+
+
+        // 标题：1~6 个 * 开头
+       {
+           start: {match: /(?m)^\*{6} /}
+           end: {match: /(?m)$/}
+           style: "head6"
+           contains: [
+               {include: "forTitle"}
+               {include: "inlineStyle"}
+           ]
+       }
+
+       {
+           start: {match: /(?m)^\*{5} /}
+           end: {match: /(?m)$/}
+           style: "head5"
+           contains: [
+               {include: "forTitle"}
+               {include: "inlineStyle"}
+           ]
+       }
+       {
+           start: {match: /(?m)^\*{4} /}
+           end: {match: /(?m)$/}
+           style: "head4"
+           contains: [
+               {include: "forTitle"}
+               {include: "inlineStyle"}
+           ]
+       }
+       {
+           start: {match: /(?m)^\*{3} /}
+           end: {match: /(?m)$/}
+           end: {match: /(?m)$/}
+           style: "head3"
+           contains: [
+               {include: "forTitle"}
+               {include: "inlineStyle"}
+           ]
+       }
+       {
+           start: {match: /(?m)^\*{2} /}
+           end: {match: /(?m)$/}
+           style: "head2"
+           contains: [
+               {include: "forTitle"}
+               {include: "inlineStyle"}
+           ]
+       }
+       {
+           start: {match: /(?m)^\* /}
+           end: {match: /(?m)$/}
+           style: "head1"
+           contains: [
+               {include: "forTitle"}
+               {include: "inlineStyle"}
+           ]
+       }
+
+        {include: "inlineStyle"}
+    ]
+}
