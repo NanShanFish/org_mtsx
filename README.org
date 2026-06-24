@@ -1,0 +1,47 @@
+#+TITLE: org-mtsx
+#+DESCRIPTION: Org-mode syntax highlighting grammar for the mtsx engine
+#+OPTIONS: toc:2
+
+*Note: [[file:README.zh.org][简体中文]]*
+
+* Overview
+
+=org.mtsx= is an Org-mode syntax highlighting grammar file written in the =.mtsx= format. It provides full Org-mode markup highlighting support for editors/viewers powered by the mtsx engine.
+
+* Features
+
+- Headings level 1 through 6
+- TODO workflow keyword highlighting ( =PROJ= , =TODO= , =NEXT= , =WAIT= , =DONE= ) with distinct color schemes
+- Inline styles: bold, italic, underline, strikethrough, inline code, LaTeX math
+- Org links ( =[[url][description]]= ) and auto-detected URLs
+- Metadata keyword lines ( =#+TITLE:= , =#+AUTHOR:= , etc.)
+- Comment lines (lines starting with =#= but not =#+= )
+- Source code blocks ( =#+BEGIN_SRC= ... =#+END_SRC= ) and generic blocks
+- Properties drawers ( =:PROPERTIES:= ... =:END:= )
+- Active and inactive timestamps
+- Footnotes, horizontal dividers, list markers
+- Dual color scheme (light/dark theme auto-detection)
+
+* Installation
+
+Place =org.mtsx= in the syntax directory of the tool that consumes =.mtsx= files. The exact path depends on the tool, common locations include =~/.config/<tool>/syntax/= or the project's =syntaxes/= directory.
+
+* File Structure
+
+| Section    | Description                                |
+|------------|--------------------------------------------|
+| =styles=   | Named color/style definitions with inheritance and modifiers |
+| =defines=  | Reusable regex matching rules              |
+| =contains= | Top-level parsing rules applied line-by-line or region-by-region |
+
+* Syntax Overview
+
+The =.mtsx= format is a JSON-like grammar definition with three sections:
+
+- =styles= :: Defines colors and styles for highlight elements. Colors come in pairs (light/dark theme). Styles can inherit via ~>~ and receive modifiers via =@B= / =@I= / =@S= / =@U= (bold/italic/strikethrough/underline).
+- =defines= :: Defines reusable matching rules using ~start~ / ~end~ pairs for region matching or ~match~ for single-line matching.
+- =contains= :: Top-level parsing entry, defining rules applied line-by-line or region-by-region by the editor.
+
+* License
+
+MIT
